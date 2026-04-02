@@ -1,0 +1,28 @@
+name: DemonZ Deployer Pipeline
+
+on:
+  push:
+    paths:
+      - 'workspace.zip'
+
+jobs:
+  unpack-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Unzip workspace
+        run: |
+          if [ -f workspace.zip ]; then
+            unzip -o workspace.zip
+            rm workspace.zip
+          fi
+      
+      - name: Commit changes
+        run: |
+          git config user.name "DemonZ Deployer"
+          git config user.email "deployer@demonz.local"
+          git add .
+          git commit -m "Deploy workspace from ZIP" || echo "No changes to commit"
+          git push
